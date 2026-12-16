@@ -37,7 +37,12 @@ test("server-renders the default Luthn landing page with SEO links", async () =>
   assert.match(html, /EXTERNAL SOURCES/);
   assert.match(html, /AUDIT/);
   assert.match(html, /VAULT/);
-  assert.match(html, /\[HOW TO\]/);
+  assert.match(html, />HOW TO<\/p>/);
+  assert.match(html, /href="#quick-start"/);
+  assert.match(html, /src="\/worlds\/relic.webp"/);
+  assert.match(html, /src="\/worlds\/eclipse.webp"/);
+  assert.match(html, /<dialog[^>]*aria-label="View memory map"/);
+  assert.match(html, /aria-label="Sound off"/);
   assert.match(html, /Run Luthn\./);
   assert.match(html, /Install\. Check\. Connect\./);
   assert.doesNotMatch(html, /Everything needed to start is on this page/);
@@ -49,7 +54,8 @@ test("server-renders the default Luthn landing page with SEO links", async () =>
   assert.match(html, /luthn connect codex/);
   assert.match(html, /luthn connection status codex/);
   assert.match(html, /luthn connect claude/);
-  assert.match(html, /WINDOWS/);
+  assert.match(html, />Windows<\/button>/);
+  assert.match(html, /luthn-install\.ps1/);
   assert.match(html, /contact@awes\.it\.kr/);
   assert.match(html, /EN<\/button>/);
   assert.match(html, /KR<\/button>/);
@@ -80,6 +86,8 @@ test("renders locale routes with language-specific metadata and content", async 
   assert.match(koreanHtml, /class="home-shell locale-ko" lang="ko"/);
   assert.match(koreanHtml, /AI 에이전트를 위한 안전한 공유 메모리\./);
   assert.match(koreanHtml, /승인된 맥락만 여러 agent에 공유하고/);
+  assert.match(koreanHtml, /메모리 구조 보기/);
+  assert.match(koreanHtml, /명령어 복사/);
   assert.match(koreanHtml, /rel="canonical" href="https:\/\/luthn\.com\/ko"/);
 });
 
@@ -157,11 +165,14 @@ test("keeps metadata, locale routes, and responsive surface contracts", async ()
   assert.match(worker, /Response\.redirect/);
   assert.match(worker, /www\.\$\{canonicalHost\}/);
   assert.match(wrangler, /"run_worker_first"/);
-  assert.match(css, /luthn-sanctum-hero-redrawn\.png/);
-  assert.match(css, /background: #050a10/);
-  assert.match(css, /justify-content: center/);
-  assert.doesNotMatch(css, /transform: scale\(1\.1\)/);
+  const landscape = await readFile(new URL("../app/landscape.tsx", import.meta.url), "utf8");
+  const crystal = await readFile(new URL("../app/crystal-scene.ts", import.meta.url), "utf8");
+  assert.match(landscape, /import\("\.\/crystal-scene"\)/);
+  assert.match(landscape, /eclipse-mobile\.webp/);
   assert.match(css, /prefers-reduced-motion/);
-  assert.doesNotMatch(css, /@keyframes/);
-  assert.doesNotMatch(home, /IntersectionObserver|FeatureVisual|MemoryStage/);
+  assert.match(css, /touch-action: pan-y pinch-zoom/);
+  assert.match(crystal, /prefers-reduced-motion/);
+  assert.match(crystal, /IntersectionObserver/);
+  assert.match(crystal, /document\.hidden/);
+  assert.match(crystal, /webglcontextlost/);
 });
